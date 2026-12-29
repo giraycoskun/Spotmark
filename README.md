@@ -125,7 +125,7 @@ For a physical iPhone you need your own development team and an App Group named 
 5. Share a public Google Maps place link to Spotmark from any app's system share sheet and choose Spotmark. For a repeatable test link without a real export, use `https://maps.app.goo.gl/CdynKSHT16bufnAp9` (Tour Eiffel, public link observed while building this MVP). Share `https://maps.app.goo.gl/Vx4THqZrKdodVNYx6` to see the ambiguous-link form with Save disabled until you enter a name.
 6. Open a place and tap **Navigate in Google Maps**. On a device with Google Maps installed, iOS can hand the universal link to Google Maps; otherwise Safari opens the directions page.
 
-The test launch arguments used for screenshots and QA are documented in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
+The test launch arguments used for screenshots and QA are documented in [`docs/verification.md`](docs/verification.md).
 
 ## Tests and verification
 
@@ -138,7 +138,7 @@ xcodebuild test -project Spotmark.xcodeproj -scheme Spotmark \
 
 The suite contains **54 unit tests** and **5 UI tests**, including a network-dependent native share test that shares the public Eiffel short link through `UIActivityViewController` and saves it with the `SpotmarkShare` extension. If Google changes or retires that link, swap the URL in `ios/SpotmarkUITests/ShareExtensionUITests.swift` for another public `maps.app.goo.gl` link.
 
-Full evidence, commands, observed outputs, public link expansions, and unverified gaps are in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
+Full evidence, commands, observed outputs, public link expansions, and unverified gaps are in [`docs/verification.md`](docs/verification.md).
 
 ## Smart category provider setup
 
@@ -151,6 +151,28 @@ Full evidence, commands, observed outputs, public link expansions, and unverifie
 4. No provider response is cached and no background requests are made when suggestions are disabled.
 
 The app allows local networking through App Transport Security for local provider servers.
+
+## Website and documentation
+
+The public site combines a landing page at `/` (`website/`) and MkDocs Material technical docs at `/docs` (`docs/`, `mkdocs.yml`, `requirements-docs.txt`). One Docker image (`Dockerfile` plus `deploy/nginx.conf`) serves both routes, and `compose.komodo.yaml` defines the single `spotmark` Komodo stack behind Traefik at `spotmark.vps.giraycoskun.dev`.
+
+The public site stays separate from the private repository: it has no repository links and only copies curated synthetic screenshots into its assets. `.github/workflows/website.yml` builds the docs with `--strict`, checks the landing and docs output with `scripts/check-site.py`, builds the container, and smoke-tests routes and docs assets with `scripts/smoke-site.sh`. Native iOS CI and release workflows use separate files (`.github/workflows/ios-ci.yml` and `.github/workflows/ios-release.yml`).
+
+Local combined preview:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-docs.txt
+.venv/bin/mkdocs build --strict --site-dir dist/site/docs
+cp -R website/. dist/site/
+python3 scripts/check-site.py --landing website --docs dist/site/docs
+# or run the real container:
+docker build -t spotmark-site .
+docker run --rm -p 8080:80 spotmark-site
+./scripts/smoke-site.sh http://127.0.0.1:8080
+```
+
+The stack is prepared but not yet deployed. Before production deployment, confirm the `spotmark.vps.giraycoskun.dev` hostname and TLS, create the `spotmark` Komodo stack with build, webhook and force deploy enabled for `main`, and verify `/` and `/docs/` on the public host. See [`docs/website-and-docs.md`](docs/website-and-docs.md) for the full checklist.
 
 ## Project layout
 
@@ -168,8 +190,17 @@ The app allows local networking through App Transport Security for local provide
 │   ├── takeout/                     Synthetic Saved CSVs, Saved Places.json, edge cases
 │   └── share_examples.json          Public maps.app.goo.gl examples and observed expansions
 ├── screenshots/ios/                 Curated iOS screenshots
+├── website/                         Static landing page sources (index.html, assets/)
+├── docs/                            MkDocs Material technical docs and verification.md
+├── deploy/nginx.conf                nginx config serving / and /docs/
+├── mkdocs.yml                       MkDocs Material site config
+├── requirements-docs.txt            Pinned mkdocs and mkdocs-material
+├── Dockerfile                       Multi-stage docs build and nginx runtime
+├── compose.komodo.yaml              Single Komodo stack behind Traefik
 ├── scripts/run-ios.sh               Build, install and launch on a simulator
-└── docs/VERIFICATION.md             Detailed verification record and gaps
+├── scripts/check-site.py            Landing and docs asset/link/privacy checks
+├── scripts/smoke-site.sh            HTTP route, docs asset and header checks
+└── .github/workflows/website.yml    Website and docs build checks
 ```
 
 ## Data and privacy

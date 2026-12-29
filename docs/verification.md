@@ -90,7 +90,7 @@ Observed with `curl` on 29 December 2026 and recorded in `fixtures/share_example
 
 ## Screenshot index
 
-`screenshots/ios/01-places.jpg` through `screenshots/ios/11-google-maps-handoff.jpg`: places, search, detail, edit, import, import preview, map, settings, native share sheet, share extension, and Safari handoff. Original full-resolution captures and logs from the session are under `.amp/in/screens/` and `.amp/in/*.log`; that folder is excluded from Git.
+`screenshots/ios/01-places.jpg` through `screenshots/ios/11-google-maps-handoff.jpg`: places, search, detail, edit, import, import preview, map, settings, native share sheet, share extension, and Safari handoff. The curated screenshots are committed under `screenshots/ios/` and copied into the public documentation and landing page assets.
 
 ## Reproducing the screenshot and QA states
 
@@ -110,7 +110,7 @@ xcrun simctl launch booted dev.giraycoskun.spotmark --uitesting-reset --tab impo
 ## What remains unverified or limited
 
 - No physical iPhone testing. iOS App Group signing on a real device needs the user's development team and a registered App Group.
-- No release builds, App Store/TestFlight signing or packaging, or CI workflows.
+- No release builds, App Store/TestFlight signing or packaging were done as part of this verification run; native iOS CI and release workflows are managed separately.
 - The simulator has no Google Maps app, so direct handoff to an installed Google Maps app was not exercised; the Safari universal-link fallback was verified instead.
 - The native share flow was exercised from a real `UIActivityViewController` share sheet presented by the UI-test runner, not from the Google Maps app.
 - Real Takeout picks through the system file picker were not automated. Synthetic fixtures and bundled sample preview were exercised; parser and merge code are covered by unit tests.
