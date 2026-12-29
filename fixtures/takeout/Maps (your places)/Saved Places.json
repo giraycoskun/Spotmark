@@ -1,0 +1,72 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-9.2030, 38.70548] },
+      "properties": {
+        "date": "2026-11-02T09:15:00Z",
+        "google_maps_url": "https://www.google.com/maps/place/Jardim+Bot%C3%A2nico+da+Ajuda/@38.7055,-9.2030,17z/data=!4m2!3m1!1s0xd19335b6ed4e36f:0x5b9a1c3f3f4c7c1c",
+        "location": {
+          "name": "Jardim Botânico da Ajuda",
+          "address": "Calçada da Ajuda, 1300-011 Lisboa, Portugal"
+        },
+        "city": "Lisboa",
+        "note": "Starred JSON note: free entry on Sundays?"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-9.14585, 38.70692] },
+      "properties": {
+        "date": "2026-11-03T18:40:00Z",
+        "google_maps_url": "https://www.google.com/maps/place/Time+Out+Market+Lisboa/@38.7069,-9.1458,17z/data=!4m2!3m1!1s0xd19337b6a8c4c61:0x4f3b2a9c8d7e6f50",
+        "location": {
+          "name": "Time Out Market Lisboa",
+          "address": "Av. 24 de Julho 49, 1200-479 Lisboa, Portugal"
+        },
+        "city": "Lisboa",
+        "note": "Starred JSON note: go hungry"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [0, 0] },
+      "properties": {
+        "google_maps_url": "https://www.google.com/maps/search/38.7115,-9.1290",
+        "location": {
+          "name": "Dropped pin near Alfama",
+          "address": ""
+        },
+        "city": "Lisboa",
+        "note": "Coordinates were zeroed in Takeout; the Maps URL still has them"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "google_maps_url": "https://www.google.com/maps/place/Museu+Nacional+do+Azulejo/@38.7246,-9.1149,17z/data=!4m2!3m1!1s0xd1933a5b6c7d8e9:0x5f6e7d8c9b0a1b2c",
+        "location": {
+          "name": "Museu Nacional do Azulejo",
+          "address": "R. Me. Deus 4, 1900-312 Lisboa, Portugal"
+        },
+        "city": "Lisboa",
+        "note": "Missing geometry; coordinates fall back to the Maps URL"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-7.9340, 37.0190] },
+      "properties": {
+        "google_maps_url": "",
+        "location": {
+          "name": "Mystery stop",
+          "address": "Somewhere on the Algarve"
+        },
+        "city": "Faro",
+        "note": "No Maps URL and no Place ID"
+      }
+    }
+  ]
+}

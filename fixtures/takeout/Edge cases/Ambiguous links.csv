@@ -1,0 +1,4 @@
+Title,Note,URL,Address
+"Single place query with Place ID","Pinned by query_place_id, no coordinates",https://www.google.com/maps/search/?api=1&query=Acropolis+Museum&query_place_id=ChIJN1t_tDeuEmsRUsoyG83frY4,"Athens, Greece"
+"Ambiguous coffee search","No unique place reference; should not be guessed",https://www.google.com/maps/search/Coffee+in+Lisbon,Lisbon
+"Saved list link","This link points to a list, not one place",https://www.google.com/maps/placelists/list/JJsYTIW5umJ8dVdHm675Eg,Lisbon

@@ -1,0 +1,35 @@
+{
+  "note": "Public Google Maps share links used only to verify redirect handling. These are not personal data and may expire or change upstream.",
+  "examples": [
+    {
+      "label": "Eiffel Tower short place link",
+      "url": "https://maps.app.goo.gl/CdynKSHT16bufnAp9",
+      "kind": "single_place",
+      "observed_final_url": "https://www.google.com/maps/place/Tour+Eiffel/@48.8579431,2.292255,812m/data=!3m1!1e3!4m7!3m6!1s0x47e66e2964e34e2d:0x8ddca9ee380ef7e0!8m2!3d48.8583701!4d2.2944813"
+    },
+    {
+      "label": "Molly Malone's / 56 Circular Rd short link",
+      "url": "https://maps.app.goo.gl/5kXBsWLDbmMsxt6R8",
+      "kind": "single_place_ftid_text",
+      "observed_final_url": "https://www.google.com/maps?q=56+Circular+Rd,+Molly+Malone's+Irish+Pub,+Singapore+049411&ftid=0x31da190bc81cca9f:0xa85074372f62d00a"
+    },
+    {
+      "label": "Contribution profile short link (ambiguous)",
+      "url": "https://maps.app.goo.gl/Vx4THqZrKdodVNYx6",
+      "kind": "ambiguous",
+      "observed_final_url": "https://www.google.com/maps/contrib/102857274193873601347/place/ChIJVxO1O5msuEcRB6LE9zTfeWs/@51.194868,6.4340959"
+    },
+    {
+      "label": "List-style short link with no place data (ambiguous)",
+      "url": "https://maps.app.goo.gl/cBTwYoeA1SYb141h8",
+      "kind": "ambiguous",
+      "observed_final_url": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sniLmM5FKR_pa_3dHR1UTfw!3e3"
+    },
+    {
+      "label": "Invalid or expired short link",
+      "url": "https://maps.app.goo.gl/8mVTX8tK7qJ2",
+      "kind": "error",
+      "observed_final_url": ""
+    }
+  ]
+}
