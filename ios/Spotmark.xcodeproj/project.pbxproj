@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0131CB28F75ADE5C88FC371A /* MapsLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA2BB2BF4C27FD6FC22CA58 /* MapsLink.swift */; };
 		01EF26101E34DA95EFD671E1 /* SmartSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5625EC31119D750C147B5478 /* SmartSuggestions.swift */; };
+		0474573F17244408A5FF52BA /* SpotmarkAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5071407FCD757A764A6E40 /* SpotmarkAppGroup.swift */; };
 		06FE0A670F8A86396CBF9D50 /* SpotmarkUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C09BDD7C820DF0F68718667F /* SpotmarkUITests.swift */; };
 		0E54E7148B1F1FD99858D878 /* PlaceEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F96634707E6F8412FE3C8F /* PlaceEditView.swift */; };
 		0E9B3F6B30D16025BD938BE8 /* SampleLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCF05ACBCFE997F9F9BF080 /* SampleLibrary.swift */; };
@@ -32,6 +33,7 @@
 		8902F99B5452FE46DACDF83D /* MapsNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AFAE7DD1B5606A660A8EA26 /* MapsNavigation.swift */; };
 		9637B5BDAE541B98292B436D /* SpotmarkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4984D4EA25937E668224583 /* SpotmarkStore.swift */; };
 		96F1D7833E42E3859FD5F7CA /* ImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949B36448FEB34EB13F46661 /* ImportView.swift */; };
+		984AC8E451879E74DEF7B734 /* SpotmarkAppGroupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B09F6483A8CBEF8CE5A3D9DA /* SpotmarkAppGroupTests.swift */; };
 		9B65D2BA1A75B78815C87421 /* SmartSuggestionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88357DCE6092F320F93D808A /* SmartSuggestionsTests.swift */; };
 		AF76CA6E74342BADC268A8F8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26DCBD75D46038977DBD8955 /* Assets.xcassets */; };
 		B262AED467997C9419679C06 /* TakeoutImporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7B36370426A71D49427443 /* TakeoutImporterTests.swift */; };
@@ -44,6 +46,7 @@
 		D3A7F755D112CF91EE84608D /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52ECAB4A87A78231B6A41DB7 /* LaunchOptions.swift */; };
 		D5C1D9D4336D0815B22CE72F /* MapsNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7F2AB2D1CDF70239990F80 /* MapsNavigationTests.swift */; };
 		D5E842060AC7BC8DEFA39820 /* TakeoutImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D4515F0B24F6DED63F0684D /* TakeoutImporter.swift */; };
+		DC434D506D1EF9F03FAFFB33 /* SpotmarkAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5071407FCD757A764A6E40 /* SpotmarkAppGroup.swift */; };
 		DCF203A04CB6D1EE7471F76A /* SpotmarkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4984D4EA25937E668224583 /* SpotmarkStore.swift */; };
 		DF10FCB3A9039C8B589E4811 /* SampleLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCF05ACBCFE997F9F9BF080 /* SampleLibrary.swift */; };
 		E5EA15DF87FCD307C5D3104C /* TakeoutSamples in Resources */ = {isa = PBXBuildFile; fileRef = 7F26D57498AC6E5888D17251 /* TakeoutSamples */; };
@@ -96,6 +99,7 @@
 		26DCBD75D46038977DBD8955 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		36A3045392B6092282EE32F7 /* AppComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppComponents.swift; sourceTree = "<group>"; };
 		38B117BCF2FFEF23040984EB /* FuzzySearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzySearchTests.swift; sourceTree = "<group>"; };
+		3E5071407FCD757A764A6E40 /* SpotmarkAppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotmarkAppGroup.swift; sourceTree = "<group>"; };
 		3E88C252A734942519D7A086 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		477EBB75BBA9CB163CF8F09A /* SpotmarkStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotmarkStoreTests.swift; sourceTree = "<group>"; };
 		4C9A6CE1F284BBC6BF73B0A2 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -120,6 +124,7 @@
 		9EA2BB2BF4C27FD6FC22CA58 /* MapsLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapsLink.swift; sourceTree = "<group>"; };
 		A5183B268E01D09B5F0B0151 /* PlaceMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceMapView.swift; sourceTree = "<group>"; };
 		AD7B36370426A71D49427443 /* TakeoutImporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakeoutImporterTests.swift; sourceTree = "<group>"; };
+		B09F6483A8CBEF8CE5A3D9DA /* SpotmarkAppGroupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotmarkAppGroupTests.swift; sourceTree = "<group>"; };
 		C09BDD7C820DF0F68718667F /* SpotmarkUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotmarkUITests.swift; sourceTree = "<group>"; };
 		C59933FF3D325BE593D9A5D8 /* SpotmarkTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SpotmarkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CC1659A75EBD8523C0A37A78 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -128,6 +133,7 @@
 		E1EB5C5EE7ABA277009226D5 /* Spotmark.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Spotmark.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ECC197FB90B0CE9745EB992D /* MapsLinkParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapsLinkParserTests.swift; sourceTree = "<group>"; };
 		EE820F404CB88411B330BD88 /* SpotmarkShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SpotmarkShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		"TEMP_9D0C78C3-B1BF-4DE1-BEFD-EA455B5A2094" /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -234,6 +240,7 @@
 				ECC197FB90B0CE9745EB992D /* MapsLinkParserTests.swift */,
 				6A7F2AB2D1CDF70239990F80 /* MapsNavigationTests.swift */,
 				88357DCE6092F320F93D808A /* SmartSuggestionsTests.swift */,
+				B09F6483A8CBEF8CE5A3D9DA /* SpotmarkAppGroupTests.swift */,
 				477EBB75BBA9CB163CF8F09A /* SpotmarkStoreTests.swift */,
 				AD7B36370426A71D49427443 /* TakeoutImporterTests.swift */,
 			);
@@ -275,6 +282,7 @@
 				7AFAE7DD1B5606A660A8EA26 /* MapsNavigation.swift */,
 				6E3D54AB811D4024E097D051 /* Models.swift */,
 				5DCF05ACBCFE997F9F9BF080 /* SampleLibrary.swift */,
+				3E5071407FCD757A764A6E40 /* SpotmarkAppGroup.swift */,
 				D4984D4EA25937E668224583 /* SpotmarkStore.swift */,
 				1D4515F0B24F6DED63F0684D /* TakeoutImporter.swift */,
 				3E88C252A734942519D7A086 /* Theme.swift */,
@@ -309,6 +317,14 @@
 				53B90AB7C6F6C8F1CC7478E3 /* Settings */,
 			);
 			path = Features;
+			sourceTree = "<group>";
+		};
+		"TEMP_F228E3CE-9660-4F2D-94C8-9545BBBF512A" /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_9D0C78C3-B1BF-4DE1-BEFD-EA455B5A2094" /* Version.xcconfig */,
+			);
+			path = ios;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -479,6 +495,7 @@
 				0E9B3F6B30D16025BD938BE8 /* SampleLibrary.swift in Sources */,
 				17240B19A39097AB505C03A3 /* ShareSaveView.swift in Sources */,
 				BF580A4B74AC30E814DBAA6D /* ShareViewController.swift in Sources */,
+				DC434D506D1EF9F03FAFFB33 /* SpotmarkAppGroup.swift in Sources */,
 				9637B5BDAE541B98292B436D /* SpotmarkStore.swift in Sources */,
 				17C59A9075A6010054BE0250 /* TakeoutImporter.swift in Sources */,
 				504DE5F12080BC74BCEDA317 /* Theme.swift in Sources */,
@@ -493,6 +510,7 @@
 				F698EB08E4F352DC3A0FB0A9 /* MapsLinkParserTests.swift in Sources */,
 				D5C1D9D4336D0815B22CE72F /* MapsNavigationTests.swift in Sources */,
 				9B65D2BA1A75B78815C87421 /* SmartSuggestionsTests.swift in Sources */,
+				984AC8E451879E74DEF7B734 /* SpotmarkAppGroupTests.swift in Sources */,
 				B8BD968B8E71375313758EE5 /* SpotmarkStoreTests.swift in Sources */,
 				B262AED467997C9419679C06 /* TakeoutImporterTests.swift in Sources */,
 			);
@@ -520,6 +538,7 @@
 				3368E10E27AAFFD18DD2513F /* SettingsView.swift in Sources */,
 				01EF26101E34DA95EFD671E1 /* SmartSuggestions.swift in Sources */,
 				55416E13A13295600E9A9F21 /* SpotmarkApp.swift in Sources */,
+				0474573F17244408A5FF52BA /* SpotmarkAppGroup.swift in Sources */,
 				DCF203A04CB6D1EE7471F76A /* SpotmarkStore.swift in Sources */,
 				D5E842060AC7BC8DEFA39820 /* TakeoutImporter.swift in Sources */,
 				6641BC8F3B219D0BCC7527DD /* Theme.swift in Sources */,
@@ -566,6 +585,7 @@
 		};
 		3E97FA90972AE00E5910FA73 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_9D0C78C3-B1BF-4DE1-BEFD-EA455B5A2094" /* Version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -599,7 +619,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -614,11 +633,11 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SPOTMARK_APP_GROUP_ID = group.dev.giraycoskun.spotmark;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -774,6 +793,7 @@
 		};
 		F49B5C91AB0E3D80A27E553F /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_9D0C78C3-B1BF-4DE1-BEFD-EA455B5A2094" /* Version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -807,7 +827,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -828,12 +847,12 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SPOTMARK_APP_GROUP_ID = group.dev.giraycoskun.spotmark;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;

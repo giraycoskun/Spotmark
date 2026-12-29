@@ -1,0 +1,34 @@
+{
+  "name": "Giray Coskun's Source",
+  "identifier": "dev.giraycoskun.spotmark.source",
+  "subtitle": "Local-first Google Maps place companion",
+  "description": "Spotmark saves and organizes Google Maps places locally on your iPhone, including through the system share sheet.",
+  "iconURL": "https://raw.githubusercontent.com/giraycoskun/Sportmark/main/ios/altstore/icon-512.png",
+  "website": "https://github.com/giraycoskun/Sportmark",
+  "tintColor": "#D9552A",
+  "featuredApps": [
+    "dev.giraycoskun.spotmark"
+  ],
+  "apps": [
+    {
+      "name": "Spotmark",
+      "bundleIdentifier": "dev.giraycoskun.spotmark",
+      "developerName": "Giray Coskun",
+      "subtitle": "Google Maps places, saved locally",
+      "localizedDescription": "Spotmark is a local-first tagging and search companion for Google Maps. Save places through the system share sheet, import Google Takeout Saved lists, organize places with lists and tags, search locally, view saved places on a map and hand navigation to Google Maps. No account, cloud sync or paid credentials are required.\n\nThis is a sideload build for AltStore and SideStore. Sign in with your own Apple ID; no paid Apple Developer account is required. The app and its Save to Spotmark Share Extension share one App Group, so keep the extension enabled when signing.",
+      "iconURL": "https://raw.githubusercontent.com/giraycoskun/Sportmark/main/ios/altstore/icon-512.png",
+      "tintColor": "#D9552A",
+      "category": "travel",
+      "screenshots": [
+        "https://raw.githubusercontent.com/giraycoskun/Sportmark/main/screenshots/ios/01-places.jpg",
+        "https://raw.githubusercontent.com/giraycoskun/Sportmark/main/screenshots/ios/07-map.jpg",
+        "https://raw.githubusercontent.com/giraycoskun/Sportmark/main/screenshots/ios/10-share-extension.jpg"
+      ],
+      "versions": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": []
+      }
+    }
+  ]
+}
