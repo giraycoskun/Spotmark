@@ -27,7 +27,7 @@ enum StoreError: LocalizedError, Equatable {
 
 @MainActor
 final class SpotmarkStore: ObservableObject {
-    static let appGroupIdentifier = "group.dev.giraycoskun.spotmark"
+    static let appGroupIdentifier = SpotmarkAppGroup.canonicalIdentifier
     static let catalogFileName = "spotmark-catalog.json"
     static let shared = SpotmarkStore()
 
@@ -46,7 +46,7 @@ final class SpotmarkStore: ObservableObject {
 
     /// The app and the share extension both read this file from the App Group container.
     static func defaultFileURL() -> URL {
-        if let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier) {
+        if let container = SpotmarkAppGroup.containerURL {
             return container.appendingPathComponent(catalogFileName)
         }
         return fallbackFileURL()
@@ -59,7 +59,7 @@ final class SpotmarkStore: ObservableObject {
     }
 
     static func usingSharedContainer() -> Bool {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier) != nil
+        SpotmarkAppGroup.containerURL != nil
     }
 
     func reload() {
