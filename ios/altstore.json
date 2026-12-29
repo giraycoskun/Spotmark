@@ -24,7 +24,16 @@
         "https://raw.githubusercontent.com/giraycoskun/Sportmark/main/screenshots/ios/07-map.jpg",
         "https://raw.githubusercontent.com/giraycoskun/Sportmark/main/screenshots/ios/10-share-extension.jpg"
       ],
-      "versions": [],
+      "versions": [
+        {
+          "downloadURL": "https://github.com/giraycoskun/Sportmark/releases/download/ios-v0.1.0/Spotmark.ipa",
+          "size": 1576675,
+          "version": "0.1.0",
+          "date": "2026-12-29T14:27:12Z",
+          "localizedDescription": "Local-first iOS place library with Google Takeout CSV/GeoJSON import, fuzzy\nsearch, list and tag filtering, map pins and Google Maps navigation handoff.\n`SpotmarkShare` Share Extension in the system share sheet with a review form\nthat saves places through the shared App Group container.\nNative iOS CI and tag-driven sideload release workflow with Share Extension\npackaging, ad-hoc App Group signing, IPA verification and AltStore source.",
+          "minOSVersion": "17.0"
+        }
+      ],
       "appPermissions": {
         "entitlements": [],
         "privacy": []
