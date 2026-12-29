@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="spotmark_background">#F7F3EA</color>
-    <color name="spotmark_surface">#FFFDF8</color>
-    <color name="spotmark_accent">#D9552A</color>
-    <color name="spotmark_launcher_background">#D9552A</color>
-</resources>

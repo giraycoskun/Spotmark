@@ -231,7 +231,7 @@ struct Catalog: Codable, Sendable {
 }
 
 enum CategoryPalette {
-    /// Shared palette used on both platforms. Colors are warm and readable on the paper background.
+    /// Shared palette used for Spotmark lists. Colors are warm and readable on the paper background.
     static let colors: [String] = [
         "#D9552A", "#1F6F63", "#C28A1A", "#5773C7",
         "#B54D77", "#5E8C4A", "#7A5BA6", "#2F7E9E"
@@ -258,7 +258,7 @@ enum CategoryPalette {
         "starred places": "#5773C7"
     ]
 
-    /// FNV-1a over the folded name keeps color choices deterministic across iOS and Android.
+    /// FNV-1a over the folded name keeps color choices deterministic for imported lists.
     static func colorHex(forName name: String) -> String {
         let key = TextNormalizer.fold(name).trimmed
         if let preferred = preferredNameColors[key] { return preferred }
