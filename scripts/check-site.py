@@ -105,7 +105,20 @@ def resolve_docs_target(docs: Path, ref: str) -> Path:
     return candidate
 
 
-def check_landing(landing: Path, docs: Path) -> None:
+def read_marketing_version(version_file: Path) -> str:
+    if not version_file.is_file():
+        fail(f"missing iOS version file: {version_file}")
+    match = re.search(
+        r"^[ \t]*MARKETING_VERSION[ \t]*=[ \t]*([^ \t\r\n]+)",
+        version_file.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    if not match:
+        fail(f"no MARKETING_VERSION in {version_file}")
+    return match.group(1)
+
+
+def check_landing(landing: Path, docs: Path, version_file: Path) -> str:
     index = landing / "index.html"
     if not index.is_file():
         fail(f"missing landing page: {index}")
@@ -120,6 +133,23 @@ def check_landing(landing: Path, docs: Path) -> None:
             fail(f"landing page missing meta {meta!r}")
     if 'lang="en"' not in html:
         fail("landing page should declare lang=\"en\"")
+
+    version = read_marketing_version(version_file)
+    badge_match = re.search(r'<span class="landing-version">(.*?)</span>', html, re.DOTALL)
+    if not badge_match:
+        fail("landing page is missing the header version badge")
+    badge_text = " ".join(re.sub(r"<[^>]+>", " ", badge_match.group(1)).split())
+    if f"v{version}" not in badge_text:
+        fail(f"landing version badge {badge_text!r} does not show v{version} from {version_file.name}")
+    if "pre-release" not in badge_text.lower():
+        fail("landing version badge does not mark the build as pre-release")
+    if not re.search(r'class="[^"]*\bnotice-warn\b[^"]*\blanding-warning\b', html):
+        fail("landing page is missing the pre-release warning card")
+    landing_text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    if "Pre-release software" not in landing_text:
+        fail("landing pre-release warning card has no heading")
+    if f"Spotmark {version} is an early build." not in landing_text:
+        fail(f"landing pre-release warning does not name Spotmark {version} as an early build")
 
     docs_links = 0
     checked = 0
@@ -169,7 +199,11 @@ def check_landing(landing: Path, docs: Path) -> None:
         if not target.is_file():
             fail(f"landing CSS url({ref!r}) does not resolve ({target})")
 
-    print(f"OK landing: {checked} references verified, {docs_links} links into /docs")
+    print(
+        f"OK landing: {checked} references verified, {docs_links} links into /docs, "
+        f"version v{version} matches {version_file.name}"
+    )
+    return version
 
 
 def check_docs(docs: Path, docs_source: Path) -> int:
@@ -267,17 +301,24 @@ def main() -> None:
         default=default_root / "docs",
         help="Markdown sources to compare with the built docs output",
     )
+    parser.add_argument(
+        "--version-file",
+        type=Path,
+        default=default_root / "ios" / "Version.xcconfig",
+        help="iOS version config providing the MARKETING_VERSION shown on the landing page",
+    )
     args = parser.parse_args()
 
     landing = args.landing.resolve()
     docs = args.docs.resolve()
     docs_source = args.docs_source.resolve()
+    version_file = args.version_file.resolve()
     if not landing.is_dir():
         fail(f"landing directory not found: {landing}")
     if not docs.is_dir():
         fail(f"docs build directory not found: {docs}")
 
-    check_landing(landing, docs)
+    check_landing(landing, docs, version_file)
     check_docs(docs, docs_source)
     scan_private_markers([landing, docs])
     print("Site checks passed")

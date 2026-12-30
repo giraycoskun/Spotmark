@@ -31,6 +31,10 @@ expect_status / 200 "$TMP_DIR/home.html"
 grep -q '<title>Spotmark |' "$TMP_DIR/home.html" || fail "landing title missing"
 grep -q 'href="/docs/"' "$TMP_DIR/home.html" || fail "landing docs link missing"
 grep -q '<meta name="viewport"' "$TMP_DIR/home.html" || fail "landing viewport meta missing"
+version="$(awk -F= '/^MARKETING_VERSION[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2}' "$(dirname "$0")/../ios/Version.xcconfig")"
+[[ -n "$version" ]] || fail "could not read MARKETING_VERSION from ios/Version.xcconfig"
+grep -q "v${version}" "$TMP_DIR/home.html" || fail "landing version badge missing v${version}"
+grep -q '<em>pre-release</em>' "$TMP_DIR/home.html" || fail "landing pre-release marker missing"
 pass "GET / returns Spotmark landing HTML"
 
 for asset in /assets/styles.css /assets/logo.svg /assets/app-icon.png /assets/screenshots/01-places.jpg; do

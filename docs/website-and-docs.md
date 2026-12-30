@@ -73,6 +73,7 @@ docker run --rm -p 8080:80 spotmark-site
 `scripts/check-site.py` uses only the Python standard library. It verifies:
 
 - The landing page has a title, description, viewport meta, `/docs/` link and local asset references that all exist.
+- The landing header version badge shows the `MARKETING_VERSION` from `ios/Version.xcconfig` marked `pre-release`, and the hero shows the "Pre-release software" warning naming that version. Pass `--version-file` to check a different version config.
 - Every `src` and stylesheet/script reference on the landing page is local.
 - The public output contains no links to the private repository, no local agent scratch paths, no Android screenshot paths and no private key markers.
 - Every Markdown page in `docs/` produced an HTML page in the built docs, `search/search_index.json` exists and the docs HTML references resolve to built assets.
