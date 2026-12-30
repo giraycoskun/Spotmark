@@ -250,8 +250,8 @@ jobs:
             echo "### Install"
             echo
             echo "1. Install [AltStore](https://altstore.io/) (or [SideStore](https://sidestore.io/)) and keep AltServer available for refreshes."
-            echo "2. Download \`Spotmark.ipa\` below, or add the AltStore source:"
-            echo "   \`https://raw.githubusercontent.com/giraycoskun/Sportmark/main/ios/altstore.json\`"
+            echo "2. Download \`Spotmark.ipa\` below, or add the AltStore source on the public site:"
+            echo "   \`https://spotmark.vps.giraycoskun.dev/altstore.json\`"
             echo "3. In AltStore, open **My Apps**, tap **+**, choose the IPA and sign in with your Apple ID."
             echo "4. Keep the **Save to Spotmark** Share Extension enabled when signing. Removing it removes Spotmark from the system share sheet."
             echo "5. Keep Background App Refresh enabled so AltStore can renew the 7-day free-account signature."
@@ -329,11 +329,17 @@ jobs:
             --date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --min-os "$MIN_IOS" \
             --file "$SOURCE_DIR/ios/altstore.json"
+          mkdir -p "$SOURCE_DIR/website/altstore"
+          cp "$RUNNER_TEMP/ipa/$APP_NAME.ipa" "$SOURCE_DIR/website/altstore/$APP_NAME-$VERSION.ipa"
+          python3 "$GITHUB_WORKSPACE/ios/scripts/sync-site-altstore.py" \
+            --source "$SOURCE_DIR/ios/altstore.json" \
+            --output "$SOURCE_DIR/website/altstore.json" \
+            --ipa-dir "$SOURCE_DIR/website/altstore"
           cd "$SOURCE_DIR"
-          git diff -- ios/altstore.json
+          git diff --stat -- ios/altstore.json website/altstore.json "website/altstore/$APP_NAME-$VERSION.ipa"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ios/altstore.json
+          git add ios/altstore.json website/altstore.json "website/altstore/$APP_NAME-$VERSION.ipa"
           if git diff --cached --quiet; then
             echo "AltStore source already up to date."
           else
