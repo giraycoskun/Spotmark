@@ -1,0 +1,16 @@
+services:
+  spotmark:
+    build: .
+    restart: unless-stopped
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.spotmark.rule=Host(`spotmark.vps.giraycoskun.dev`)"
+      - "traefik.http.routers.spotmark.entrypoints=websecure"
+      - "traefik.http.routers.spotmark.tls.certresolver=letsencrypt"
+      - "traefik.http.services.spotmark.loadbalancer.server.port=80"
+
+networks:
+  proxy:
+    external: true

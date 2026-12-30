@@ -1,0 +1,17 @@
+.git
+.github
+.amp
+.DS_Store
+.env
+.env.*
+*.log
+.venv
+/dist
+/site
+/ios
+/fixtures
+/screenshots
+/scripts
+/README.md
+/compose.komodo.yaml
+/docker-compose.yml

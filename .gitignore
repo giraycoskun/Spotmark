@@ -3,6 +3,11 @@
 # Local review artifacts and scratch data
 .amp/in/
 
+# Website and docs builds
+/site/
+/dist/
+/.venv/
+
 # Xcode / iOS
 ios/build/
 ios/DerivedData/
