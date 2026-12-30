@@ -54,6 +54,20 @@ A physical iPhone needs your own development team and an App Group named `group.
 
 Bundle IDs in the project are `dev.giraycoskun.spotmark` for the app and `dev.giraycoskun.spotmark.share` for the share extension. Both targets use the shared App Group so the extension can write places the app reads. The app and extension resolve the granted group at runtime through `SpotmarkAppGroup`, which also handles renamed groups in AltStore/SideStore sideload builds. App version and build number are set in `ios/Version.xcconfig`.
 
+## Install on iPhone with AltStore or SideStore
+
+The v0.1.0 pre-release is published as an ad-hoc signed sideload IPA for **AltStore Classic** and **SideStore**. No paid Apple Developer account is required. The public source and IPA are hosted on the Spotmark site because the GitHub repository and its release assets are private:
+
+- AltStore / SideStore source: `https://spotmark.vps.giraycoskun.dev/altstore.json`
+- Direct IPA download: `https://spotmark.vps.giraycoskun.dev/altstore/Spotmark-0.1.0.ipa`
+
+1. Install [AltStore Classic](https://faq.altstore.io/altstore-classic/your-altstore) with AltServer, or [SideStore](https://sidestore.io/) with its pairing setup, and keep it available for 7-day refresh.
+2. Add `https://spotmark.vps.giraycoskun.dev/altstore.json` in **Sources** and choose Spotmark, or download `Spotmark-0.1.0.ipa` and open it in AltStore or SideStore. On an iPhone with AltStore Classic installed, the landing page's **Add to AltStore** button opens AltStore with the source ready to add.
+3. Sign in with your own Apple ID. Keep the **Save to Spotmark** Share Extension enabled when signing; removing it removes Spotmark from the system share sheet.
+4. Keep Background App Refresh enabled so the signature can be refreshed before it expires. Free Apple IDs can sign at most three sideloaded apps at a time.
+
+The app and Share Extension use separate App IDs and share the App Group provisioned by the sideloader; `SpotmarkAppGroup` resolves the granted group at runtime. v0.1.0 is a pre-release build: expect breaking changes and incomplete flows, and keep backups of anything you import. Physical-device installation and refresh through AltStore or SideStore have not been verified as part of the repository's verification run.
+
 ## First-run tour
 
 1. The Places tab opens with starter lists (`Want to go`, `Favorites`, `Food & drink`, `Outdoors`) and no places.

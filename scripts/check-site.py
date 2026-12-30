@@ -8,11 +8,12 @@ installing additional packages.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 PRIVATE_MARKERS = (
     "github.com/giraycoskun/Sportmark",
@@ -24,7 +25,9 @@ PRIVATE_MARKERS = (
 )
 
 EXTERNAL_SCHEMES = {"http", "https", "mailto", "tel"}
+INSTALL_SCHEMES = {"altstore", "altstore-classic", "sidestore"}
 ASSET_TAGS = {"img", "script", "source", "link", "video", "audio", "iframe"}
+SPOTMARK_BUNDLE_ID = "dev.giraycoskun.spotmark"
 
 
 class RefCollector(HTMLParser):
@@ -105,7 +108,108 @@ def resolve_docs_target(docs: Path, ref: str) -> Path:
     return candidate
 
 
-def check_landing(landing: Path, docs: Path) -> None:
+def read_marketing_version(version_file: Path) -> str:
+    if not version_file.is_file():
+        fail(f"missing iOS version file: {version_file}")
+    match = re.search(
+        r"^[ \t]*MARKETING_VERSION[ \t]*=[ \t]*([^ \t\r\n]+)",
+        version_file.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    if not match:
+        fail(f"no MARKETING_VERSION in {version_file}")
+    return match.group(1)
+
+
+def check_public_asset(landing: Path, origin: str, url: str, label: str) -> Path:
+    parsed = urlsplit(url)
+    if f"{parsed.scheme}://{parsed.netloc}" != origin:
+        fail(f"{label} should use {origin}: {url}")
+    rel = unquote(parsed.path).lstrip("/")
+    if not rel:
+        fail(f"{label} has no path: {url}")
+    target = landing / rel
+    inside(landing, target, label)
+    if not target.is_file() or target.stat().st_size == 0:
+        fail(f"{label} does not resolve to a non-empty file: {url} ({target})")
+    return target
+
+
+def check_altstore(landing: Path, version: str, origin: str) -> None:
+    source_path = landing / "altstore.json"
+    if not source_path.is_file():
+        fail(f"missing public AltStore source: {source_path}")
+    try:
+        source = json.loads(source_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        fail(f"invalid public AltStore source {source_path}: {error}")
+    if not isinstance(source, dict):
+        fail("public AltStore source should be a JSON object")
+    if source.get("website") != f"{origin}/":
+        fail(f"public AltStore source website should be {origin}/, got {source.get('website')!r}")
+    icon = source.get("iconURL")
+    if not isinstance(icon, str):
+        fail("public AltStore source is missing iconURL")
+    check_public_asset(landing, origin, icon, "AltStore iconURL")
+
+    apps = source.get("apps")
+    if not isinstance(apps, list) or not apps:
+        fail("public AltStore source has no apps")
+    app = next(
+        (item for item in apps if isinstance(item, dict) and item.get("bundleIdentifier") == SPOTMARK_BUNDLE_ID),
+        None,
+    )
+    if app is None:
+        fail(f"public AltStore source is missing {SPOTMARK_BUNDLE_ID}")
+    app_icon = app.get("iconURL")
+    if not isinstance(app_icon, str):
+        fail("public AltStore source app is missing iconURL")
+    check_public_asset(landing, origin, app_icon, "AltStore app iconURL")
+
+    screenshots = app.get("screenshots")
+    if not isinstance(screenshots, list) or not screenshots:
+        fail("public AltStore source app has no screenshots")
+    for shot in screenshots:
+        if not isinstance(shot, str):
+            fail("public AltStore source screenshot entry is not a URL")
+        check_public_asset(landing, origin, shot, "AltStore screenshot")
+
+    versions = app.get("versions")
+    if not isinstance(versions, list) or not versions:
+        fail("public AltStore source app has no versions")
+    latest = versions[0]
+    latest_version = latest.get("version") if isinstance(latest, dict) else latest
+    if str(latest_version).lstrip("v") != version:
+        fail(f"public AltStore source latest version {latest_version!r} does not match {version}")
+
+    checked = 0
+    for entry in versions:
+        if not isinstance(entry, dict):
+            fail("public AltStore source has a non-object version entry")
+        entry_version = str(entry.get("version", "")).lstrip("v")
+        if not entry_version:
+            fail("public AltStore source has a version entry without a version")
+        url = entry.get("downloadURL")
+        if not isinstance(url, str):
+            fail(f"public AltStore source version {entry_version} is missing downloadURL")
+        expected_path = f"/altstore/Spotmark-{entry_version}.ipa"
+        parsed = urlsplit(url)
+        if f"{parsed.scheme}://{parsed.netloc}" != origin or parsed.path != expected_path:
+            fail(f"public AltStore source downloadURL should be {origin}{expected_path}, got {url}")
+        target = landing / expected_path.lstrip("/")
+        inside(landing, target, "AltStore IPA")
+        if not target.is_file() or target.stat().st_size == 0:
+            fail(f"public AltStore source IPA does not exist: {target}")
+        size = entry.get("size")
+        actual = target.stat().st_size
+        if not isinstance(size, int) or size != actual:
+            fail(f"public AltStore source says version {entry_version} is {size!r} bytes but {target.name} is {actual} bytes")
+        checked += 1
+
+    print(f"OK altstore: v{version} source, {checked} IPA(s) and public assets matched")
+
+
+def check_landing(landing: Path, docs: Path, version_file: Path) -> str:
     index = landing / "index.html"
     if not index.is_file():
         fail(f"missing landing page: {index}")
@@ -121,13 +225,51 @@ def check_landing(landing: Path, docs: Path) -> None:
     if 'lang="en"' not in html:
         fail("landing page should declare lang=\"en\"")
 
+    canonical = next(
+        (value for tag, attr, value, attributes in parser.refs if tag == "link" and attributes.get("rel") == "canonical"),
+        "",
+    )
+    canonical_url = urlsplit(canonical)
+    if canonical_url.scheme != "https" or not canonical_url.netloc:
+        fail(f"landing canonical URL should be an https URL, got {canonical!r}")
+    origin = f"{canonical_url.scheme}://{canonical_url.netloc}"
+
+    version = read_marketing_version(version_file)
+    badge_match = re.search(r'<span class="landing-version">(.*?)</span>', html, re.DOTALL)
+    if not badge_match:
+        fail("landing page is missing the header version badge")
+    badge_text = " ".join(re.sub(r"<[^>]+>", " ", badge_match.group(1)).split())
+    if f"v{version}" not in badge_text:
+        fail(f"landing version badge {badge_text!r} does not show v{version} from {version_file.name}")
+    if "pre-release" not in badge_text.lower():
+        fail("landing version badge does not mark the build as pre-release")
+    if not re.search(r'class="[^"]*\bnotice-warn\b[^"]*\blanding-warning\b', html):
+        fail("landing page is missing the pre-release warning card")
+    landing_text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    if "Pre-release software" not in landing_text:
+        fail("landing pre-release warning card has no heading")
+    if f"Spotmark {version} is an early build." not in landing_text:
+        fail(f"landing pre-release warning does not name Spotmark {version} as an early build")
+
+    public_source = f"{origin}/altstore.json"
     docs_links = 0
+    install_links = 0
+    local_paths: set[str] = set()
     checked = 0
     for tag, attr, value, attributes in parser.refs:
         if value.startswith("#"):
             continue
         parsed = urlsplit(value)
         scheme = parsed.scheme.lower()
+        if scheme in INSTALL_SCHEMES:
+            if parsed.netloc != "source":
+                fail(f"landing {tag} uses {scheme} link without the source host: {value}")
+            targets = parse_qs(parsed.query).get("url")
+            if not targets or targets[0] != public_source:
+                fail(f"landing {scheme} link should add {public_source}, got {value}")
+            install_links += 1
+            checked += 1
+            continue
         if scheme in EXTERNAL_SCHEMES:
             if tag == "link" and attributes.get("rel") == "canonical":
                 checked += 1
@@ -147,6 +289,7 @@ def check_landing(landing: Path, docs: Path) -> None:
             docs_links += 1
             target = resolve_docs_target(docs, value)
         else:
+            local_paths.add(unquote(parsed.path))
             target = resolve_relative(index.parent, landing, value, "landing reference")
         if not target.is_file() or target.stat().st_size == 0:
             fail(f"landing {tag}[{attr}]={value!r} does not resolve to a non-empty file ({target})")
@@ -154,6 +297,11 @@ def check_landing(landing: Path, docs: Path) -> None:
 
     if docs_links == 0:
         fail("landing page does not link to /docs/")
+    if install_links == 0:
+        fail("landing page has no AltStore install link")
+    for required in ("/altstore.json", f"/altstore/Spotmark-{version}.ipa"):
+        if required not in local_paths:
+            fail(f"landing page does not link to {required}")
     if not (docs / "index.html").is_file():
         fail(f"missing docs index: {docs / 'index.html'}")
 
@@ -169,7 +317,12 @@ def check_landing(landing: Path, docs: Path) -> None:
         if not target.is_file():
             fail(f"landing CSS url({ref!r}) does not resolve ({target})")
 
-    print(f"OK landing: {checked} references verified, {docs_links} links into /docs")
+    check_altstore(landing, version, origin)
+    print(
+        f"OK landing: {checked} references verified, {docs_links} links into /docs, "
+        f"version v{version} matches {version_file.name}"
+    )
+    return version
 
 
 def check_docs(docs: Path, docs_source: Path) -> int:
@@ -267,17 +420,24 @@ def main() -> None:
         default=default_root / "docs",
         help="Markdown sources to compare with the built docs output",
     )
+    parser.add_argument(
+        "--version-file",
+        type=Path,
+        default=default_root / "ios" / "Version.xcconfig",
+        help="iOS version config providing the MARKETING_VERSION shown on the landing page",
+    )
     args = parser.parse_args()
 
     landing = args.landing.resolve()
     docs = args.docs.resolve()
     docs_source = args.docs_source.resolve()
+    version_file = args.version_file.resolve()
     if not landing.is_dir():
         fail(f"landing directory not found: {landing}")
     if not docs.is_dir():
         fail(f"docs build directory not found: {docs}")
 
-    check_landing(landing, docs)
+    check_landing(landing, docs, version_file)
     check_docs(docs, docs_source)
     scan_private_markers([landing, docs])
     print("Site checks passed")

@@ -31,12 +31,25 @@ expect_status / 200 "$TMP_DIR/home.html"
 grep -q '<title>Spotmark |' "$TMP_DIR/home.html" || fail "landing title missing"
 grep -q 'href="/docs/"' "$TMP_DIR/home.html" || fail "landing docs link missing"
 grep -q '<meta name="viewport"' "$TMP_DIR/home.html" || fail "landing viewport meta missing"
+version="$(awk -F= '/^MARKETING_VERSION[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print $2}' "$(dirname "$0")/../ios/Version.xcconfig")"
+[[ -n "$version" ]] || fail "could not read MARKETING_VERSION from ios/Version.xcconfig"
+grep -q "v${version}" "$TMP_DIR/home.html" || fail "landing version badge missing v${version}"
+grep -q '<em>pre-release</em>' "$TMP_DIR/home.html" || fail "landing pre-release marker missing"
+grep -q 'altstore-classic://source?url=' "$TMP_DIR/home.html" || fail "landing AltStore install link missing"
+grep -q "Spotmark-${version}.ipa" "$TMP_DIR/home.html" || fail "landing IPA link missing"
 pass "GET / returns Spotmark landing HTML"
 
-for asset in /assets/styles.css /assets/logo.svg /assets/app-icon.png /assets/screenshots/01-places.jpg; do
+for asset in /assets/styles.css /assets/logo.svg /assets/app-icon.png /assets/altstore-icon.png /assets/screenshots/01-places.jpg; do
   expect_status "$asset" 200 "$TMP_DIR/asset"
   pass "GET $asset returns 200"
 done
+
+expect_status /altstore.json 200 "$TMP_DIR/altstore.json"
+grep -q "\"version\": \"${version}\"" "$TMP_DIR/altstore.json" || fail "AltStore source does not list version ${version}"
+grep -q "altstore/Spotmark-${version}.ipa" "$TMP_DIR/altstore.json" || fail "AltStore source does not point at the versioned IPA"
+expect_status "/altstore/Spotmark-${version}.ipa" 200 "$TMP_DIR/Spotmark.ipa"
+cmp -s "$TMP_DIR/Spotmark.ipa" "$(dirname "$0")/../website/altstore/Spotmark-${version}.ipa" || fail "served IPA differs from the repository file"
+pass "AltStore source and IPA are served"
 
 # Docs redirect and page
 headers="$TMP_DIR/docs-headers.txt"
@@ -62,6 +75,7 @@ pass "GET /docs assets and search index return 200"
 
 expect_status /docs/getting-started/ 200 "$TMP_DIR/getting-started.html"
 grep -q 'Getting started' "$TMP_DIR/getting-started.html" || fail "getting started page missing heading"
+grep -q 'Install on iPhone with AltStore or SideStore' "$TMP_DIR/getting-started.html" || fail "getting started page missing AltStore install guide"
 pass "GET /docs/getting-started/ returns 200"
 
 # Missing routes and headers

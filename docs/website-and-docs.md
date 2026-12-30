@@ -7,11 +7,14 @@ The public Spotmark site combines a static landing page at `/` with MkDocs Mater
 | Part | Source | Output route |
 | --- | --- | --- |
 | Landing page | `website/index.html`, `website/assets/` | `/` |
+| AltStore source and IPA | `website/altstore.json`, `website/altstore/Spotmark-<version>.ipa` | `/altstore.json`, `/altstore/` |
 | Technical docs | `docs/`, `mkdocs.yml`, `requirements-docs.txt` | `/docs/` (with `/docs` redirecting to `/docs/`) |
 | Runtime | `deploy/nginx.conf`, nginx Alpine image | Port 80 inside the container |
 | Stack | `compose.komodo.yaml` | Traefik on the external `proxy` network |
 
 The landing page is plain HTML and CSS with no JavaScript, remote fonts or third-party requests. The docs use Material for MkDocs with `font: false`, a local logo/favicon and `strict: true`. Because the repository is private, `mkdocs.yml` has no `repo_url`, `edit_uri` or social repository icon, and the landing page does not link to the repository.
+
+The public AltStore source at `https://spotmark.vps.giraycoskun.dev/altstore.json` is generated from `ios/altstore.json` by `ios/scripts/sync-site-altstore.py`, which rewrites the icon, screenshot and download URLs to the public site. Because the GitHub repository and its release assets are private and return 404 to unauthenticated clients, `ios-release.yml` also copies each built IPA to `website/altstore/Spotmark-<version>.ipa` and commits the refreshed source to `main`; AltStore and SideStore can then fetch both files from the public site. The landing page's AltStore install card opens `altstore-classic://source?url=...` on an iPhone and shows the source URL and IPA links for SideStore or manual install.
 
 The Dockerfile is multi-stage:
 
@@ -53,7 +56,8 @@ docker run --rm -p 8080:80 spotmark-site
 
 `scripts/smoke-site.sh` checks:
 
-- `/` returns 200 HTML with the Spotmark title and landing assets load.
+- `/` returns 200 HTML with the Spotmark title, version/install links and landing assets load.
+- `/altstore.json` returns 200 and the versioned `/altstore/Spotmark-<version>.ipa` matches the file in the repository.
 - `/docs` redirects to `/docs/`.
 - `/docs/` returns 200 with the docs title, a docs stylesheet loads, `assets/logo.svg` loads and `search/search_index.json` contains Spotmark.
 - A nested docs page (`/docs/getting-started/`) returns 200.
@@ -73,6 +77,8 @@ docker run --rm -p 8080:80 spotmark-site
 `scripts/check-site.py` uses only the Python standard library. It verifies:
 
 - The landing page has a title, description, viewport meta, `/docs/` link and local asset references that all exist.
+- The landing header version badge shows the `MARKETING_VERSION` from `ios/Version.xcconfig` marked `pre-release`, and the hero shows the "Pre-release software" warning naming that version. Pass `--version-file` to check a different version config.
+- The landing page has an `altstore-classic://source?url=...` install link, and the public `website/altstore.json` latest version matches `ios/Version.xcconfig`, its icon and screenshot URLs resolve to local files, and every listed IPA exists in `website/altstore/` with the declared size.
 - Every `src` and stylesheet/script reference on the landing page is local.
 - The public output contains no links to the private repository, no local agent scratch paths, no Android screenshot paths and no private key markers.
 - Every Markdown page in `docs/` produced an HTML page in the built docs, `search/search_index.json` exists and the docs HTML references resolve to built assets.
