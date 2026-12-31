@@ -30,7 +30,7 @@ env:
 jobs:
   validate:
     name: Validate release tag
-    if: github.repository == 'giraycoskun/Sportmark'
+    if: github.repository == 'giraycoskun/Spotmark'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

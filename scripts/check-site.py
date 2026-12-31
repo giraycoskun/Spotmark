@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 PRIVATE_MARKERS = (
-    "github.com/giraycoskun/Sportmark",
+    "github.com/giraycoskun/Spotmark",
     ".amp/in",
     "screenshots/android",
     "BEGIN PRIVATE KEY",
@@ -276,7 +276,7 @@ def check_landing(landing: Path, docs: Path, version_file: Path) -> str:
                 continue
             if tag in ASSET_TAGS:
                 fail(f"landing {tag} should not load external asset: {value}")
-            if "giraycoskun/Sportmark" in value or "github.com/giraycoskun/Sportmark" in value:
+            if "giraycoskun/Spotmark" in value or "github.com/giraycoskun/Spotmark" in value:
                 fail(f"landing links to private repository: {value}")
             checked += 1
             continue
