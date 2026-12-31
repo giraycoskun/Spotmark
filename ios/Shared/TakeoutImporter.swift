@@ -9,10 +9,33 @@ struct ImportFile: Sendable {
         self.data = data
     }
 
+    /// Reads a file returned by the document picker. Security-scoped URLs from Files,
+    /// iCloud Drive and other providers must be read through a file coordinator; a
+    /// coordinated read also downloads iCloud placeholders.
     init?(url: URL) {
-        guard let data = try? Data(contentsOf: url) else { return nil }
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+        var coordinatorError: NSError?
+        var loadedData: Data?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinatorError) { coordinatedURL in
+            loadedData = try? Data(contentsOf: coordinatedURL)
+        }
+        guard coordinatorError == nil, let loadedData else { return nil }
         self.name = url.lastPathComponent
-        self.data = data
+        self.data = loadedData
+    }
+
+    static func load(from urls: [URL]) -> (files: [ImportFile], unreadable: Int) {
+        var files: [ImportFile] = []
+        var unreadable = 0
+        for url in urls {
+            if let file = ImportFile(url: url) {
+                files.append(file)
+            } else {
+                unreadable += 1
+            }
+        }
+        return (files, unreadable)
     }
 }
 
