@@ -39,7 +39,7 @@ Spotmark saves places from the iOS share sheet, imports Google Takeout Saved lis
 
 ## Current limits
 
-- Spotmark is iOS-only (iOS 17+) and was built and verified on the iPhone 18 Pro simulator (iOS 27.2). The v0.1.0 pre-release can be sideloaded through AltStore or SideStore using the public source on the [Spotmark site](https://spotmark.vps.giraycoskun.dev/altstore.json). There is no physical-device verification, App Store packaging or production release yet.
+- Spotmark is iOS-only (iOS 17+) and was built and verified on the iPhone 18 Pro simulator (iOS 27.2). The v0.1.1 pre-release can be sideloaded through AltStore or SideStore using the public source on the [Spotmark site](https://spotmark.vps.giraycoskun.dev/altstore.json). There is no physical-device verification, App Store packaging or production release yet.
 - There is no Google sign-in, live two-way sync, scraping or private-list automation. Takeout `.zip` archives are not opened directly; unzip first and choose the CSV/JSON files.
 - CSV exports usually lack coordinates. Spotmark does not geocode or guess them; missing fields stay blank and editable.
 - Saved pins and local features work offline. Apple Maps imagery needs network, and offline tile downloading is not included.

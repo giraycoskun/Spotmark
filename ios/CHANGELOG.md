@@ -6,6 +6,17 @@ uses semantic versioning and publishes releases from tags named
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+### Fixed
+
+- Takeout CSV and GeoJSON imports now request file copies inside LiveContainer
+  guests, so choosing files in the Files picker and tapping Open returns the
+  selection instead of stalling.
+- Picked files are read through `NSFileCoordinator` off the main thread, so
+  Files and iCloud Drive URLs load correctly, with a reading indicator while
+  selected files are processed.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added

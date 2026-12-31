@@ -17,6 +17,10 @@ struct SettingsView: View {
         store.catalog.categories
     }
 
+    private static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -306,7 +310,7 @@ struct SettingsView: View {
                         .foregroundStyle(SpotmarkTheme.accentSoft)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Spotmark 0.1.0")
+                    Text("Spotmark \(Self.appVersion)")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(SpotmarkTheme.ink)
                     Text("Local-first MVP · iOS")

@@ -200,6 +200,34 @@ final class TakeoutImporterTests: XCTestCase {
         XCTAssertEqual(rows[2], ["Last", "", "https://example.com/b"])
     }
 
+    func testImportFileLoadReadsPickedURLsAndCountsUnreadableFiles() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("spotmark-import-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let csv = "Başlık,Not,URL,Etiketler,Yorum\n\"Galata Kulesi\",\"Gün batımında git\",https://www.google.com/maps/place/Galata+Kulesi/@41.0256,28.9741,17z,kule,\n"
+        let json = #"{"type":"FeatureCollection","features":[]}"#
+        let csvURL = directory.appendingPathComponent("İstanbul Trip.csv")
+        let jsonURL = directory.appendingPathComponent("Saved Places.json")
+        try Data(csv.utf8).write(to: csvURL)
+        try Data(json.utf8).write(to: jsonURL)
+
+        let loaded = ImportFile.load(from: [
+            csvURL,
+            directory.appendingPathComponent("missing.csv"),
+            jsonURL
+        ])
+
+        XCTAssertEqual(loaded.unreadable, 1)
+        XCTAssertEqual(loaded.files.map(\.name), ["İstanbul Trip.csv", "Saved Places.json"])
+        XCTAssertEqual(loaded.files.map(\.data), [Data(csv.utf8), Data(json.utf8)])
+
+        let batch = TakeoutImporter.buildBatch(files: loaded.files)
+        XCTAssertEqual(batch.places.count, 1)
+        XCTAssertEqual(batch.places.first?.name, "Galata Kulesi")
+    }
+
     func testCSVWithoutTagsColumnStoresAddressInsteadOfTreatingItAsTags() {
         let csv = "Title,Note,URL,Address\n\"A place\",\"Note\",https://www.google.com/maps/search/41.0,29.0,\"Street 1, City\"\n"
         let result = TakeoutImporter.parseFile(name: "Address list.csv", data: Data(csv.utf8))
