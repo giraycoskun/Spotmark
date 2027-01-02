@@ -27,9 +27,9 @@
       "versions": [
         {
           "downloadURL": "https://github.com/giraycoskun/Spotmark/releases/download/ios-v0.1.2/Spotmark.ipa",
-          "size": 1626693,
+          "size": 1626695,
           "version": "0.1.2",
-          "date": "2027-01-02T12:01:30Z",
+          "date": "2027-01-02T12:14:37Z",
           "localizedDescription": "Places now offers **Paste Google Maps link** in the add menu and empty state. It reads\na copied Google Maps share link and opens the same save-review sheet as the Share\nExtension, so LiveContainer users can save places without a share-sheet entry.\nTakeout Saved CSV, GeoJSON and generic JSON imports recover coordinates offline from\nGoogle Maps feature IDs (`!1s0x<cell>:0x<place>`) when no explicit coordinates or\ngeometry are present, so names-only Saved CSV exports place pins on the map.\nPlaces without city or address now show their coordinates in location text instead\nof a blank location.\nPublic `maps.app.goo.gl` short links that redirect through Google's consent page now\nresolve instead of failing with a redirect loop.\nThe Share Extension activation rule now accepts URLs, plain text and MapKit map\nitems shared as URL, text or map-item attachments, and decodes URL data payloads.\nThe app now opens incoming Maps links shared through `spotmark://share?url=...` or\nas a web link into the same save-review sheet.",
           "minOSVersion": "17.0"
         },
