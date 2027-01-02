@@ -39,7 +39,7 @@ Spotmark saves places from the iOS share sheet, imports Google Takeout Saved lis
 
 ## Current limits
 
-- Spotmark is iOS-only (iOS 17+) and was built and verified on the iPhone 18 Pro simulator (iOS 27.2). The v0.1.1 pre-release can be sideloaded through AltStore or SideStore using the public source on the [Spotmark site](https://spotmark.vps.giraycoskun.dev/altstore.json). There is no physical-device verification, App Store packaging or production release yet.
+- Spotmark is iOS-only (iOS 17+) and was built and verified on the iPhone 18 Pro simulator (iOS 27.2). The v0.1.2 pre-release can be sideloaded through AltStore or SideStore using the public source on the [Spotmark site](https://spotmark.vps.giraycoskun.dev/altstore.json). There is no physical-device verification, App Store packaging or production release yet.
 - There is no Google sign-in, live two-way sync, scraping or private-list automation. Takeout `.zip` archives are not opened directly; unzip first and choose the CSV/JSON files.
 - Saved CSV exports have no city or address columns. Spotmark never geocodes names; it recovers coordinates offline from Maps URLs and feature-ID S2 cells, and missing fields stay blank and editable.
 - LiveContainer cannot register app extensions, so the native Share Extension only appears when Spotmark is installed natively. Inside LiveContainer, copy the Google Maps share link and use **Paste Google Maps link** in Spotmark's add menu or empty state, or open a `spotmark://share` link.

@@ -211,7 +211,7 @@ The stack is prepared but not yet deployed. Before production deployment, confir
 
 ## Limits and gaps
 
-- Built and verified on the iPhone 18 Pro simulator (iOS 27.2) only. No physical device testing, release signing, TestFlight/App Store packaging or production release was done. The app is version `0.1.1` with a warm light theme and portrait orientation.
+- Built and verified on the iPhone 18 Pro simulator (iOS 27.2) only. No physical device testing, release signing, TestFlight/App Store packaging or production release was done. The app is version `0.1.2` with a warm light theme and portrait orientation.
 - **Google Maps app on iOS:** not installed on the simulator. The universal-link fallback opened Safari with the correct Lisbon destination; direct handoff to an installed Google Maps app on a real iPhone was not exercised.
 - **Share source:** the native share flow was exercised with a real `UIActivityViewController` share sheet from the UI-test runner, not from the Google Maps app itself, which is not installed on the simulator. LiveContainer cannot register app extensions, so the native `SpotmarkShare` extension only appears when Spotmark is installed natively; inside LiveContainer, copy the Google Maps share link and use **Paste Google Maps link** in Spotmark, or open a `spotmark://share` link.
 - **Takeout file picker:** not automated in the committed test suite. The bundled sample preview and import button were driven through the UI, the Pick Files flow was exercised manually in the simulator with a Saved CSV whose links carry Google Maps feature IDs, and the CSV/GeoJSON parser and merge logic are covered by unit tests. Real Google account exports were not used; the synthetic fixtures follow the documented Takeout shapes.

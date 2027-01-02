@@ -6,6 +6,8 @@ uses semantic versioning and publishes releases from tags named
 
 ## [Unreleased]
 
+## [0.1.2] - 2027-01-02
+
 ### Added
 
 - Places now offers **Paste Google Maps link** in the add menu and empty state. It reads
