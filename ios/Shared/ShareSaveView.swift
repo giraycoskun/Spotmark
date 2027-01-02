@@ -28,6 +28,42 @@ private struct ShareDraft: Equatable {
 @MainActor
 final class ShareInputModel: ObservableObject {
     @Published var inputText: String?
+
+    init(inputText: String? = nil) {
+        self.inputText = inputText
+    }
+}
+
+struct IncomingShare: Identifiable {
+    let id = UUID()
+    let text: String
+}
+
+enum IncomingShareParser {
+    /// Accepts a shared Maps URL, a `spotmark://share?url=…` link, or a
+    /// `spotmark://share?text=…` link from LiveContainer, Shortcuts or other apps.
+    static func text(from url: URL) -> String? {
+        let scheme = url.scheme?.lowercased() ?? ""
+        if scheme == "spotmark" {
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            for name in ["url", "text"] {
+                if let value = items.first(where: { $0.name.lowercased() == name })?.value?.trimmed,
+                   !value.isEmpty {
+                    return value
+                }
+            }
+            return nil
+        }
+        if scheme == "http" || scheme == "https" {
+            return url.absoluteString
+        }
+        return nil
+    }
+
+    static func text(fromPasted text: String?) -> String? {
+        guard let value = text?.trimmed, !value.isEmpty else { return nil }
+        return value
+    }
 }
 
 struct ShareSaveView: View {
