@@ -43,7 +43,7 @@ Shared settings:
 
 - Swift 5 language mode, deployment target iOS 17.0.
 - iPhone only (`TARGETED_DEVICE_FAMILY: 1`), portrait orientation, Mac Catalyst and Mac Designed for iPhone disabled.
-- `MARKETING_VERSION` `0.1.1` and `CURRENT_PROJECT_VERSION` `2` live in `ios/Version.xcconfig`, loaded by `project.yml` through `configFiles`.
+- `MARKETING_VERSION` `0.1.2` and `CURRENT_PROJECT_VERSION` `3` live in `ios/Version.xcconfig`, loaded by `project.yml` through `configFiles`.
 - Bundle IDs: `dev.giraycoskun.spotmark`, `dev.giraycoskun.spotmark.share`, `dev.giraycoskun.spotmark.tests` and `dev.giraycoskun.spotmark.uitests`.
 - Both app and extension enable the App Group `group.dev.giraycoskun.spotmark`; `SPOTMARK_APP_GROUP_ID` in `project.yml` feeds the entitlements and Info.plist values.
 - `fixtures/takeout` is bundled into the app and unit test targets as `TakeoutSamples` resources, powering the sample preview.

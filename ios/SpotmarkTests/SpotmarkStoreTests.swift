@@ -224,6 +224,17 @@ final class SpotmarkStoreTests: XCTestCase {
         XCTAssertTrue(updated.needsReview == false)
     }
 
+    func testPlaceDisplayLocationFallsBackToCoordinates() {
+        let coordinatesOnly = Place(name: "Coordinates only", latitude: 38.911418, longitude: -77.046695)
+        XCTAssertEqual(coordinatesOnly.displayLocation, "38.9114, -77.0467")
+
+        let addressed = Place(name: "Addressed", city: "Lisboa", address: "Calçada da Ajuda", latitude: 38.7, longitude: -9.2)
+        XCTAssertEqual(addressed.displayLocation, "Lisboa · Calçada da Ajuda")
+
+        let none = Place(name: "No location")
+        XCTAssertEqual(none.displayLocation, "")
+    }
+
     func testStarterCategoriesAndDeterministicPalette() {
         let store = SpotmarkStore(fileURL: tempCatalogURL(), starterCategories: true)
         XCTAssertEqual(store.catalog.categories.map(\.name), ["Want to go", "Favorites", "Food & drink", "Outdoors"])

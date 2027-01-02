@@ -152,6 +152,55 @@ final class TakeoutImporterTests: XCTestCase {
         XCTAssertTrue(result.issues.allSatisfy { $0.contains("does not identify one place") })
     }
 
+    func testTakeoutCSVRecoversCoordinatesFromFeatureIDWithoutAddressOrPinCoordinates() {
+        let csv = """
+        Title,Note,URL,Tags,Comment
+        "The Phillips Collection","",https://google.com/maps/place/The+Phillips+Collection/data=!4m2!3m1!1s0x89b7b7c8c18d1011:0x5ebf642c05a560f7,,
+        "National Building Museum","",https://google.com/maps/place/National+Building+Museum/data=!4m2!3m1!1s0x89b7b78ee8345b73:0x48233bd191725f45,,
+        "Bad feature","",https://google.com/maps/place/Bad+feature/data=!4m2!3m1!1s0x0:0x0,,
+        """
+        let result = TakeoutImporter.parseFile(name: "Washington.csv", data: Data(csv.utf8))
+        XCTAssertEqual(result.places.count, 3)
+        XCTAssertTrue(result.issues.isEmpty, "\(result.issues)")
+
+        let phillips = result.places[0]
+        XCTAssertEqual(phillips.name, "The Phillips Collection")
+        XCTAssertEqual(phillips.featureId, "0x89b7b7c8c18d1011:0x5ebf642c05a560f7")
+        XCTAssertEqual(phillips.featureKey, "5ebf642c05a560f7")
+        XCTAssertEqual(phillips.coordinate?.latitude ?? 0, 38.911418, accuracy: 0.0002)
+        XCTAssertEqual(phillips.coordinate?.longitude ?? 0, -77.046695, accuracy: 0.0002)
+        XCTAssertFalse(phillips.needsReview)
+
+        let building = result.places[1]
+        XCTAssertEqual(building.name, "National Building Museum")
+        XCTAssertEqual(building.coordinate?.latitude ?? 0, 38.897296, accuracy: 0.0002)
+        XCTAssertEqual(building.coordinate?.longitude ?? 0, -77.017658, accuracy: 0.0002)
+
+        XCTAssertNil(result.places[2].coordinate)
+    }
+
+    func testGeoJSONRecoversZeroCoordinatesFromFeatureIDURL() {
+        let json = """
+        {"type":"FeatureCollection","features":[
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[0,0]},"properties":{"google_maps_url":"https://www.google.com/maps/place/National+Building+Museum/data=!4m2!3m1!1s0x89b7b78ee8345b73:0x48233bd191725f45","location":{"name":"National Building Museum","address":"401 F St NW, Washington, DC"}}}
+        ]}
+        """
+        let result = TakeoutImporter.parseFile(name: "Saved Places.json", data: Data(json.utf8))
+        XCTAssertEqual(result.places.count, 1)
+        let place = result.places[0]
+        XCTAssertEqual(place.name, "National Building Museum")
+        XCTAssertEqual(place.address, "401 F St NW, Washington, DC")
+        XCTAssertEqual(place.featureId, "0x89b7b78ee8345b73:0x48233bd191725f45")
+        XCTAssertEqual(place.coordinate?.latitude ?? 0, 38.897296, accuracy: 0.0002)
+        XCTAssertEqual(place.coordinate?.longitude ?? 0, -77.017658, accuracy: 0.0002)
+    }
+
+    func testS2CellDecodingRejectsInvalidFeatureIDs() {
+        XCTAssertNil(S2CellCoordinate.coordinate(fromFeatureId: ""))
+        XCTAssertNil(S2CellCoordinate.coordinate(fromFeatureId: "not-hex:0x1"))
+        XCTAssertNil(S2CellCoordinate.coordinate(fromCellId: 0))
+    }
+
     func testGenericJSONArrayIsSupported() {
         let json = """
         [

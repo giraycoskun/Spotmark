@@ -454,11 +454,9 @@ enum MapsLinkResolver {
         var hops = 0
         while hops < 8 {
             hops += 1
-            guard MapsLinkParser.isAllowedGoogleHost(current) else { throw ShortLinkError.blockedHost }
-            if current.host?.lowercased() == "consent.google.com" {
-                guard let next = consentContinueURL(from: current) else { throw ShortLinkError.blockedHost }
-                current = next
-                continue
+            let host = current.host?.lowercased()
+            guard MapsLinkParser.isAllowedGoogleHost(current) || host == "consent.google.com" else {
+                throw ShortLinkError.blockedHost
             }
             var request = URLRequest(url: current)
             request.httpMethod = "GET"
@@ -482,12 +480,7 @@ enum MapsLinkResolver {
                 guard let next = URL(string: location, relativeTo: current)?.absoluteURL else {
                     throw ShortLinkError.noLocation
                 }
-                if next.host?.lowercased() == "consent.google.com" {
-                    guard let continueURL = consentContinueURL(from: next) else { throw ShortLinkError.blockedHost }
-                    current = continueURL
-                } else {
-                    current = next
-                }
+                current = next
             case 200...299:
                 guard !MapsLinkParser.isShortLink(current),
                       MapsLinkParser.isGoogleMapsHost(current) else {
@@ -501,14 +494,6 @@ enum MapsLinkResolver {
             }
         }
         throw ShortLinkError.tooManyRedirects
-    }
-
-    private static func consentContinueURL(from url: URL) -> URL? {
-        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              let value = components.queryItems?.first(where: { $0.name == "continue" })?.value,
-              let target = URL(string: value),
-              MapsLinkParser.isAllowedGoogleHost(target) else { return nil }
-        return target
     }
 }
 

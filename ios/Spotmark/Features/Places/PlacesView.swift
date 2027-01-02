@@ -6,17 +6,25 @@ struct PlacesView: View {
 
     let openPlaceName: String?
     let onOpenImport: () -> Void
+    let onIncomingLink: (String) -> Void
 
     @State private var path: [String] = []
     @State private var searchText: String
     @State private var selectedCategoryId: String?
     @State private var showAddSheet = false
+    @State private var showPasteSheet = false
     @State private var sampleError: String?
     @State private var didOpenLaunchPlace = false
 
-    init(initialSearch: String? = nil, openPlaceName: String? = nil, onOpenImport: @escaping () -> Void = {}) {
+    init(
+        initialSearch: String? = nil,
+        openPlaceName: String? = nil,
+        onOpenImport: @escaping () -> Void = {},
+        onIncomingLink: @escaping (String) -> Void = { _ in }
+    ) {
         self.openPlaceName = openPlaceName
         self.onOpenImport = onOpenImport
+        self.onIncomingLink = onIncomingLink
         _searchText = State(initialValue: initialSearch ?? "")
     }
 
@@ -107,6 +115,10 @@ struct PlacesView: View {
                 }
                 .environmentObject(store)
             }
+            .sheet(isPresented: $showPasteSheet) {
+                PasteLinkSheet()
+                    .environmentObject(store)
+            }
             .task {
                 openLaunchPlaceIfNeeded()
             }
@@ -163,8 +175,17 @@ struct PlacesView: View {
             .accessibilityLabel("Open import")
             .accessibilityIdentifier("places.import")
 
-            Button {
-                showAddSheet = true
+            Menu {
+                Button {
+                    showPasteSheet = true
+                } label: {
+                    Label("Paste Google Maps link", systemImage: "doc.on.clipboard")
+                }
+                Button {
+                    showAddSheet = true
+                } label: {
+                    Label("Add place manually", systemImage: "square.and.pencil")
+                }
             } label: {
                 ZStack {
                     Circle()
@@ -239,7 +260,7 @@ struct PlacesView: View {
     }
 
     private var emptyLibraryState: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(SpotmarkTheme.accentSoft)
@@ -253,19 +274,19 @@ struct PlacesView: View {
                     .font(.system(.title2, design: .rounded, weight: .bold))
                     .foregroundStyle(SpotmarkTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Save a place straight from Google Maps with the share sheet, or bring your Google Takeout lists in bulk. Tags, notes, lists and search stay on this device.")
+                Text("Save places from the share sheet or a copied link, or import Google Takeout lists. Tags, notes, lists and search stay on this device.")
                     .font(.subheadline)
                     .foregroundStyle(SpotmarkTheme.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(alignment: .leading, spacing: 11) {
-                tipRow(icon: "square.and.arrow.up", text: "In Google Maps, tap Share → Save to Spotmark.")
+                tipRow(icon: "square.and.arrow.up", text: "In Google Maps, copy a place link or use Share → Save to Spotmark.")
                 tipRow(icon: "square.and.arrow.down", text: "Import Saved list CSVs or Saved Places.json from Takeout.")
                 tipRow(icon: "magnifyingglass", text: "Search by name, city, list, tag or note, even with typos.")
             }
 
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 Button {
                     onOpenImport()
                 } label: {
@@ -273,6 +294,14 @@ struct PlacesView: View {
                 }
                 .buttonStyle(SpotmarkPrimaryButtonStyle())
                 .accessibilityIdentifier("places.empty.import")
+
+                Button {
+                    showPasteSheet = true
+                } label: {
+                    Label("Paste a Google Maps link", systemImage: "doc.on.clipboard")
+                }
+                .buttonStyle(SpotmarkSecondaryButtonStyle())
+                .accessibilityIdentifier("places.empty.pasteLink")
 
                 Button {
                     loadSampleLibrary()
@@ -287,7 +316,6 @@ struct PlacesView: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(SpotmarkTheme.accent)
-                .padding(.top, 2)
                 .accessibilityIdentifier("places.empty.addManual")
             }
         }
@@ -360,5 +388,64 @@ struct PlacesView: View {
             ?? store.catalog.places.first(where: { TextNormalizer.fold($0.name).contains(key) }) {
             path = [place.id]
         }
+    }
+}
+
+private struct PasteLinkSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var pastedText: String?
+
+    var body: some View {
+        Group {
+            if let pastedText {
+                PasteReviewStage(text: pastedText, onFinish: { dismiss() })
+            } else {
+                NavigationStack {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("In Google Maps, tap Share on a place, choose Copy link, then paste it here.")
+                            .font(.subheadline)
+                            .foregroundStyle(SpotmarkTheme.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                        PasteButton(payloadType: String.self) { strings in
+                            if let text = IncomingShareParser.text(fromPasted: strings.first) {
+                                pastedText = text
+                            }
+                        }
+                        .buttonBorderShape(.capsule)
+                        .controlSize(.large)
+                        .accessibilityIdentifier("paste.link")
+                        Spacer()
+                    }
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(SpotmarkTheme.background.ignoresSafeArea())
+                    .navigationTitle("Paste a link")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button("Cancel") { dismiss() }
+                                .foregroundStyle(SpotmarkTheme.secondaryInk)
+                                .accessibilityIdentifier("paste.cancel")
+                        }
+                    }
+                }
+            }
+        }
+        .preferredColorScheme(.light)
+    }
+}
+
+private struct PasteReviewStage: View {
+    @EnvironmentObject private var store: SpotmarkStore
+    @StateObject private var model: ShareInputModel
+    let onFinish: () -> Void
+
+    init(text: String, onFinish: @escaping () -> Void) {
+        _model = StateObject(wrappedValue: ShareInputModel(inputText: text))
+        self.onFinish = onFinish
+    }
+
+    var body: some View {
+        ShareSaveView(model: model, store: store, onCancel: onFinish, onSaved: onFinish)
     }
 }

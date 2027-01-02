@@ -51,6 +51,11 @@ final class ShareViewController: UIViewController {
                     } else if let text = value as? String, !text.trimmed.isEmpty {
                         parts.append(text)
                         loadedURL = true
+                    } else if let data = value as? Data,
+                              let text = String(data: data, encoding: .utf8),
+                              !text.trimmed.isEmpty {
+                        parts.append(text)
+                        loadedURL = true
                     }
                 }
                 // A URL provider can advertise plain text too; asking it again can stall the

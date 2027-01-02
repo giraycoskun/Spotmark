@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 final class SpotmarkUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -99,5 +100,30 @@ final class SpotmarkUITests: XCTestCase {
         app.buttons["preview.import"].tap()
         XCTAssertTrue(app.staticTexts["Last import complete"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Added 0 places · Updated 8 existing places"].waitForExistence(timeout: 5))
+    }
+
+    func testPasteMapsLinkOpensReviewAndSaves() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--uitesting-reset"]
+        app.launch()
+
+        UIPasteboard.general.string = "https://www.google.com/maps/place/Tour+Eiffel/@48.8579431,2.292255,812m/data=!3m1!1e3!4m6!3m5!1s0x47e66e2964e34e2d:0x8ddca9ee380ef7e0!8m2!3d48.8583701!4d2.2944813"
+
+        let addButton = app.buttons["places.add"]
+        XCTAssertTrue(addButton.waitForExistence(timeout: 10))
+        addButton.tap()
+        let pasteItem = app.buttons["Paste Google Maps link"]
+        XCTAssertTrue(pasteItem.waitForExistence(timeout: 5), "Add menu should show Paste Google Maps link")
+        pasteItem.tap()
+
+        let pasteButton = app.buttons["paste.link"]
+        XCTAssertTrue(pasteButton.waitForExistence(timeout: 10), "Paste sheet should show the system Paste button")
+        pasteButton.tap()
+
+        let name = app.textFields["share.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "Paste should open the review sheet")
+        XCTAssertEqual(name.value as? String, "Tour Eiffel")
+        app.buttons["share.save"].tap()
+        XCTAssertTrue(app.buttons["place.open.Tour Eiffel"].waitForExistence(timeout: 10))
     }
 }

@@ -4,9 +4,9 @@ Spotmark is built around one loop: save a place, organize it, find it again, and
 
 ## Share to save
 
-The `SpotmarkShare` Share Extension appears in the iOS system share sheet. It shows a review form with editable name, lists, city, tags and note before saving, so nothing is written silently.
+The `SpotmarkShare` Share Extension appears in the iOS system share sheet. It shows a review form with editable name, lists, city, tags and note before saving, so nothing is written silently. It accepts Google Maps links and plain text shared as a URL or text item, plus MapKit map items. The main app also accepts incoming Maps links through `spotmark://share?url=...` and its web-link handler, and **Paste Google Maps link** in the add menu or empty state reads a copied share link from the clipboard and shows the same review form.
 
-- **Public short links:** `maps.app.goo.gl` and `goo.gl/maps` links are expanded through a bounded redirect loop (at most 8 hops) with a Google host allowlist. Non-Google redirects and inactive links are rejected.
+- **Public short links:** `maps.app.goo.gl` and `goo.gl/maps` links are expanded through a bounded redirect loop (at most 8 hops) with a Google host allowlist that also lets Google's `consent.google.com` redirect complete. Non-Google redirects and inactive links are rejected.
 - **Direct links:** Google Maps links are parsed locally without a network request.
 - **Place data:** the readable name comes from `/maps/place/...`. An explicit place pin (`!3d`, `!4d`) wins over the camera position (`@lat,lng`) and dropped-pin queries. Place IDs come from `query_place_id` or `place_id` when present. The Maps feature ID (`!1s0x...:0x...`), `ftid` and `cid` are kept separately as a Maps reference, so an absent Place ID is shown as missing instead of being filled with the wrong identifier.
 - **Ambiguous links:** list links, contribution/profile pages, directions links, plain searches and short links that expand to them are marked ambiguous. Spotmark leaves name, coordinates, Place ID and Maps reference empty and asks for a name. A query with text plus `ftid` or `query_place_id` is treated as one place, using the full query text as its name without splitting it by guesswork.
@@ -75,4 +75,4 @@ Import supports Google Takeout Saved list CSVs, `Saved Places.json` GeoJSON and 
 
 ## Limits by design
 
-Spotmark is an independent MVP and is not affiliated with Google. It has no Google sign-in, live two-way sync, scraping or private-list automation. Takeout imports are one-way snapshots. The app does not geocode missing coordinates, and Takeout `.zip` archives are not opened directly. The [verification record](verification.md) lists the remaining gaps.
+Spotmark is an independent MVP and is not affiliated with Google. It has no Google sign-in, live two-way sync, scraping or private-list automation. Takeout imports are one-way snapshots. The app never geocodes missing coordinates: it recovers them offline from coordinates in Maps URLs and the S2 cell in a Google Maps feature ID, and leaves city/address empty when Takeout omits them. Takeout `.zip` archives are not opened directly. LiveContainer cannot register app extensions, so the native Share Extension only appears when Spotmark is installed as a native app; inside LiveContainer, copy a Google Maps link and use **Paste Google Maps link**, or open a `spotmark://share` link. The [verification record](verification.md) lists the remaining gaps.
