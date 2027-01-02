@@ -299,6 +299,10 @@ enum TakeoutImporter {
                 if let featureId = link.featureId, !featureId.isEmpty { entry.featureId = featureId }
                 if let featureKey = link.featureKey, !featureKey.isEmpty { entry.featureKey = featureKey }
             }
+            if entry.latitude == nil, let recovered = S2CellCoordinate.coordinate(fromFeatureId: entry.featureId) {
+                entry.latitude = recovered.latitude
+                entry.longitude = recovered.longitude
+            }
             if entry.name.trimmed.isEmpty { skipped += 1; continue }
             places.append(entry)
         }
@@ -449,6 +453,9 @@ enum TakeoutImporter {
             if placeId.isEmpty, linkIsPlace, let value = link?.placeId { placeId = value }
             if featureId.isEmpty, linkIsPlace, let value = link?.featureId { featureId = value }
             if featureKey.isEmpty, linkIsPlace, let value = link?.featureKey { featureKey = value }
+            if coordinate == nil, let recovered = S2CellCoordinate.coordinate(fromFeatureId: featureId) {
+                coordinate = recovered
+            }
 
             if name.isEmpty && coordinate == nil && placeId.isEmpty && featureId.isEmpty && featureKey.isEmpty {
                 skipped += 1
@@ -521,6 +528,9 @@ enum TakeoutImporter {
             if placeId.isEmpty, linkIsPlace, let value = link?.placeId { placeId = value }
             if featureId.isEmpty, linkIsPlace, let value = link?.featureId { featureId = value }
             if featureKey.isEmpty, linkIsPlace, let value = link?.featureKey { featureKey = value }
+            if coordinate == nil, let recovered = S2CellCoordinate.coordinate(fromFeatureId: featureId) {
+                coordinate = recovered
+            }
 
             if name.isEmpty && coordinate == nil && placeId.isEmpty && featureId.isEmpty && featureKey.isEmpty {
                 skipped += 1
@@ -601,6 +611,120 @@ enum TakeoutImporter {
             return parts.isEmpty ? nil : parts
         }
         return nil
+    }
+}
+
+/// Decodes the S2 cell encoded in the first half of a Google Maps feature ID
+/// (`0x<cell>:0x<place>`) into coordinates. Current Google Takeout Saved CSVs omit
+/// coordinates and addresses, but place links still carry this feature ID.
+enum S2CellCoordinate {
+    private static let maxLevel = 30
+    private static let lookupBits = 4
+    private static let swapMask = 0x01
+    private static let invertMask = 0x02
+    private static let posToIJ: [[Int]] = [
+        [0, 1, 3, 2],
+        [0, 2, 3, 1],
+        [3, 2, 0, 1],
+        [3, 1, 0, 2]
+    ]
+    private static let posToOrientation = [swapMask, 0, 0, invertMask | swapMask]
+
+    private static let lookupIJ: [Int] = {
+        var table = [Int](repeating: 0, count: 1 << (2 * lookupBits + 2))
+        func fill(level: Int, i: Int, j: Int, originalOrientation: Int, pos: Int, orientation: Int) {
+            if level == lookupBits {
+                let ij = (i << lookupBits) + j
+                table[(pos << 2) + originalOrientation] = (ij << 2) + orientation
+                return
+            }
+            let nextLevel = level + 1
+            let shiftedI = i << 1
+            let shiftedJ = j << 1
+            let shiftedPos = pos << 2
+            let order = posToIJ[orientation]
+            for index in 0..<4 {
+                fill(
+                    level: nextLevel,
+                    i: shiftedI + (order[index] >> 1),
+                    j: shiftedJ + (order[index] & 1),
+                    originalOrientation: originalOrientation,
+                    pos: shiftedPos + index,
+                    orientation: orientation ^ posToOrientation[index]
+                )
+            }
+        }
+        for orientation in 0..<4 {
+            fill(level: 0, i: 0, j: 0, originalOrientation: orientation, pos: 0, orientation: orientation)
+        }
+        return table
+    }()
+
+    static func coordinate(fromFeatureId featureId: String) -> PlaceCoordinate? {
+        guard let rawCell = featureId.split(separator: ":").first else { return nil }
+        var hex = String(rawCell).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if hex.hasPrefix("0x") { hex.removeFirst(2) }
+        guard !hex.isEmpty, hex.count <= 16, let cellId = UInt64(hex, radix: 16) else { return nil }
+        return coordinate(fromCellId: cellId)
+    }
+
+    static func coordinate(fromCellId cellId: UInt64) -> PlaceCoordinate? {
+        guard cellId != 0 else { return nil }
+        let face = Int(cellId >> 61)
+        guard face < 6 else { return nil }
+        let lsb = cellId & (0 &- cellId)
+        guard lsb != 0, (lsb & 0x1555_5555_5555_5555) != 0 else { return nil }
+
+        var i = 0
+        var j = 0
+        var bits = face & swapMask
+        for k in stride(from: 7, through: 0, by: -1) {
+            let width = k == 7 ? (maxLevel - 7 * lookupBits) : lookupBits
+            let shift = k * 2 * lookupBits + 1
+            let mask = (1 << (2 * width)) - 1
+            bits += Int((cellId >> UInt64(shift)) & UInt64(mask)) << 2
+            guard bits >= 0, bits < lookupIJ.count else { return nil }
+            bits = lookupIJ[bits]
+            i += (bits >> (lookupBits + 2)) << (k * lookupBits)
+            j += ((bits >> 2) & ((1 << lookupBits) - 1)) << (k * lookupBits)
+            bits &= (swapMask | invertMask)
+        }
+
+        let delta: Int
+        if cellId & 1 != 0 {
+            delta = 1
+        } else if ((i ^ Int((cellId >> 2) & 1)) & 1) != 0 {
+            delta = 2
+        } else {
+            delta = 0
+        }
+        let si = 2 * i + delta
+        let ti = 2 * j + delta
+        let scale = 0.5 / Double(1 << maxLevel)
+        let u = stToUV(scale * Double(si))
+        let v = stToUV(scale * Double(ti))
+        let x: Double
+        let y: Double
+        let z: Double
+        switch face {
+        case 0: (x, y, z) = (1, u, v)
+        case 1: (x, y, z) = (-u, 1, v)
+        case 2: (x, y, z) = (-u, -v, 1)
+        case 3: (x, y, z) = (-1, -v, -u)
+        case 4: (x, y, z) = (v, -1, -u)
+        default: (x, y, z) = (v, u, -1)
+        }
+        let latitude = atan2(z, sqrt(x * x + y * y)) * 180 / .pi
+        let longitude = atan2(y, x) * 180 / .pi
+        guard PlaceCoordinate.isValid(latitude: latitude, longitude: longitude) else { return nil }
+        return PlaceCoordinate(latitude: latitude, longitude: longitude)
+    }
+
+    private static func stToUV(_ s: Double) -> Double {
+        if s >= 0.5 {
+            return (1.0 / 3.0) * (4 * s * s - 1)
+        }
+        return (1.0 / 3.0) * (1 - 4 * (1 - s) * (1 - s))
     }
 }
 

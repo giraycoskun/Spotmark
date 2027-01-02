@@ -19,18 +19,19 @@ Keep CSV and JSON files together when importing in one batch if you want cross-f
 - Personal notes, comments, tags and address columns are imported.
 - Unquoted commas inside dropped-pin URLs are folded back into the URL cell.
 - A four-column export such as `Title,Note,URL,Address` is also supported.
+- Current Saved CSVs usually contain only `Title,Note,URL,Tags,Comment`: no city, address or coordinate columns. Spotmark recovers coordinates offline from the Maps URL when it can: dropped-pin URLs carry coordinates directly, and place links carry a Google Maps feature ID whose first S2 cell encodes the location. Names are never geocoded.
 
 ### Saved Places.json
 
 - Takeout GeoJSON (`FeatureCollection`) from **Maps (your places)**.
 - Reads `location.name`, `location.address`, `city`, `note`, `tags`, `google_maps_url`, and `[longitude, latitude]` coordinates.
-- Takeout's known `[0,0]` bug is rejected and coordinates are recovered from the URL when it has them.
+- Takeout's known `[0,0]` bug is rejected and coordinates are recovered from the URL when it has them, including the S2 cell in a feature ID.
 - Missing geometry falls back to URL coordinates.
 - `Saved Places.json` becomes the `Starred places` list unless the file names a list.
 
 ### Generic JSON
 
-A top-level array or `{ "places": [...] }` with common field names is also accepted.
+A top-level array or `{ "places": [...] }` with common field names is also accepted. Missing coordinates fall back to URL coordinates and feature-ID S2 cells the same way.
 
 ## Duplicate matching and merging
 
@@ -69,7 +70,7 @@ In the main synthetic sample:
 
 ## Deliberate limits
 
-- CSV exports usually lack coordinates. Spotmark does not geocode or guess them; the fields stay blank and editable.
+- Saved CSV exports have no city or address columns. Spotmark never geocodes names, so city and address stay empty unless an `Address` column or `Saved Places.json` supplies them. Coordinates are recovered offline from dropped-pin URLs and from the S2 cell in a Google Maps feature ID; places whose URL carries neither stay without coordinates, editable by hand.
 - Takeout `.zip` archives are not opened directly; unzip first and choose the CSV/JSON files.
 - The system file picker is not automated in the test suite. The same importer is exercised through the bundled sample preview and unit tests.
 - There is no live sync with Google Saved Lists. Re-export and import again whenever you want a fresh snapshot.

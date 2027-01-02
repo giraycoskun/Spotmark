@@ -142,7 +142,17 @@ struct Place: Codable, Identifiable, Hashable, Sendable {
         if !city.isEmpty && !address.isEmpty {
             return address.localizedCaseInsensitiveContains(city) ? address : "\(city) · \(address)"
         }
-        return !city.isEmpty ? city : address
+        if !city.isEmpty { return city }
+        if !address.isEmpty { return address }
+        if let coordinate {
+            return String(
+                format: "%.4f, %.4f",
+                locale: Locale(identifier: "en_US_POSIX"),
+                coordinate.latitude,
+                coordinate.longitude
+            )
+        }
+        return ""
     }
 
     var noteWasEdited: Bool {
